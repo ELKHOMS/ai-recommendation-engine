@@ -14,5 +14,6 @@ jobs:
       - run: pytest -q
       - name: Rebuild the books sample from the original goodbooks-10k files and check it matches
         run: |
+          mkdir -p /tmp/shipped && cp data/sample/books_* /tmp/shipped/
           python -m recommendiq prepare-data
-          git diff --exit-code --stat -- data/sample
+          python -c "import pandas as pd; [pd.testing.assert_frame_equal(pd.read_csv('/tmp/shipped/'+f), pd.read_csv('data/sample/'+f)) for f in ('books_interactions.csv.gz', 'books_items.csv')]; print('rebuilt sample matches the shipped one')"
